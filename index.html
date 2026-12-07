@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odin Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Calculator display -->
+        <div id="display">0</div>
+        
+        <!-- Button keyboard -->
+        <div class="buttons">
+            <button class="btn btn-clear" id="clear">CLEAR</button>
+            <button class="btn btn-operator" data-op="/">÷</button>
+            
+            <button class="btn btn-num">7</button>
+            <button class="btn btn-num">8</button>
+            <button class="btn btn-num">9</button>
+            <button class="btn btn-operator" data-op="*">×</button>
+            
+            <button class="btn btn-num">4</button>
+            <button class="btn btn-num">5</button>
+            <button class="btn btn-num">6</button>
+            <button class="btn btn-operator" data-op="-">−</button>
+            
+            <button class="btn btn-num">1</button>
+            <button class="btn btn-num">2</button>
+            <button class="btn btn-num">3</button>
+            <button class="btn btn-operator" data-op="+">+</button>
+            
+            <button class="btn btn-num" id="zero">0</button>
+            <button class="btn btn-equals" id="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+let firstNumber = "";
+let operator = "";
+let secondNumber = "";
+let isSecondNumberActive = false
+
+// Screen display element selection
+const display = document.querySelector('#display');
+
+// Auxiliary function to update the calculator display.
+function updateDisplay() {
+    if (!isSecondNumberActive) {
+        display.textContent = firstNumber || "0";
+    } else {
+        display.textContent = secondNumber || firstNumber || "0";
+    }
+}
+
+function operate(num1, num2, op) {
+    switch (op) {
+        case "+":
+            return num1 + num2;
+        case "-":
+            return num1 - num2;
+        case "*":
+            return num1 * num2;
+        case "/":
+            return num2 === 0 ? "Error: Division by 0": num1 / num2;
+        default:
+            return "Invalid operation!"
+    }
+}
+
+function inputNumber(digit) {
+    if (!isSecondNumberActive) {
+        firstNumber += digit;
+    } else {
+        secondNumber += digit;
+    }
+    updateDisplay(); // Update the screen with each digit.
+}
+
+function inputOperator(chosenOperator) {
+    // If the user clicks on an operator BUT already has an account engaged (num1, op, and num2 full), the account is resolved first!
+    if (firstNumber !== "" && operator !== "" && secondNumber !== "") {
+        const num1 = parseFloat(firstNumber);
+        const num2 = parseFloat(secondNumber);
+        const result = operate(num1, num2, operator);
+
+        firstNumber = result.toString();
+        secondNumber = "";
+    }
+
+    // Define the new operator normally
+    if (firstNumber !== "") {
+        operator = chosenOperator;
+        isSecondNumberActive = true;
+    }
+    updateDisplay();
+}
+
+function clickEquals() {
+    // It only performs the calculation if we have both numbers and the operator filled in
+    if (firstNumber !== "" && secondNumber !== "" && operator !== "") {
+
+        // Converts strings to decimal numbers
+        const num1 = parseFloat(firstNumber);
+        const num2 = parseFloat(secondNumber);
+
+        // Call the operate function that you already have in the code
+        const result = operate(num1, num2, operator);
+
+        // Display the result (here you can refresh your calculator screen)
+        display.textContent = result;
+
+        // Prepare the variables for the next calculation if the user wants to continue
+        firstNumber = result.toString();
+        secondNumber = "";
+        operator = "";
+        isSecondNumberActive = false;
+    }
+}
+
+function clearCalculator() {
+    firstNumber = "";
+    secondNumber = "";
+    operator = "";
+    isSecondNumberActive = false;
+    display.textContent = "0";
+}
+
+// CAPTURING BUTTON CLICKS (DOM)
+
+// Listens for operator button clicks
+document.querySelectorAll('.btn-operator').forEach(button => {
+    button.addEventListener('click', () => {
+        inputOperator(button.getAttribute('data-op'));
+    });
+});
+
+// Listens for clicks on numeric buttons
+document.querySelectorAll('.btn-num').forEach(button => {
+    button.addEventListener('click', () => {
+        inputNumber(button.textContent.trim());
+    });
+});
+
+// Listen to the equals button
+document.querySelector('#equals').addEventListener('click', clickEquals);
+
+// Listen to the CLEAR button
+document.querySelector('#clear').addEventListener('click', clearCalculator);
+
+    </script>
+</body>
+</html>
